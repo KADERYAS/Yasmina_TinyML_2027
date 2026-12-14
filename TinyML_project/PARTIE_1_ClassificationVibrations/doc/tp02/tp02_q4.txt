@@ -1,0 +1,6 @@
+ligne : s05_stationary_t02 start 0
+crest_factor brut : 2.87576
+moyenne, ecart-type : 4.174447263137255 1.5375409915687415
+standardisee (bonne moyenne) : -0.8446521232661341
+moyenne nulle : 1.8703631420362223
+decalage : 2.7150152653023567

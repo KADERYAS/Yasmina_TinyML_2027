@@ -1,0 +1,198 @@
+{
+  "cv_train": {
+    "dummy": {
+      "folds": [
+        {
+          "validation_session": "s01",
+          "accuracy": 0.3333333333333333,
+          "macro_f1": 0.16666666666666666
+        },
+        {
+          "validation_session": "s02",
+          "accuracy": 0.3333333333333333,
+          "macro_f1": 0.16666666666666666
+        },
+        {
+          "validation_session": "s03",
+          "accuracy": 0.3333333333333333,
+          "macro_f1": 0.16666666666666666
+        },
+        {
+          "validation_session": "s04",
+          "accuracy": 0.3333333333333333,
+          "macro_f1": 0.16666666666666666
+        }
+      ],
+      "macro_f1_mean": 0.16666666666666666
+    },
+    "logistic": {
+      "folds": [
+        {
+          "validation_session": "s01",
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        {
+          "validation_session": "s02",
+          "accuracy": 0.9803921568627451,
+          "macro_f1": 0.9803751803751805
+        },
+        {
+          "validation_session": "s03",
+          "accuracy": 0.9607843137254902,
+          "macro_f1": 0.9606481481481483
+        },
+        {
+          "validation_session": "s04",
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      ],
+      "macro_f1_mean": 0.9852558321308322
+    },
+    "dense": {
+      "folds": [
+        {
+          "validation_session": "s01",
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        {
+          "validation_session": "s02",
+          "accuracy": 0.9803921568627451,
+          "macro_f1": 0.9803751803751805
+        },
+        {
+          "validation_session": "s03",
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        },
+        {
+          "validation_session": "s04",
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      ],
+      "macro_f1_mean": 0.9950937950937951
+    }
+  },
+  "test": {
+    "dummy": {
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "per_class": {
+        "stationary": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5
+        },
+        "periodic": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "impact": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "confusion": [
+        [
+          17,
+          0,
+          0
+        ],
+        [
+          17,
+          0,
+          0
+        ],
+        [
+          17,
+          0,
+          0
+        ]
+      ],
+      "n": 51
+    },
+    "logistic": {
+      "accuracy": 0.8235294117647058,
+      "macro_f1": 0.810232558139535,
+      "per_class": {
+        "stationary": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "periodic": {
+          "precision": 1.0,
+          "recall": 0.47058823529411764,
+          "f1": 0.64
+        },
+        "impact": {
+          "precision": 0.6538461538461539,
+          "recall": 1.0,
+          "f1": 0.7906976744186046
+        }
+      },
+      "confusion": [
+        [
+          17,
+          0,
+          0
+        ],
+        [
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          0,
+          17
+        ]
+      ],
+      "n": 51
+    },
+    "dense": {
+      "accuracy": 0.8627450980392157,
+      "macro_f1": 0.8566696778078892,
+      "per_class": {
+        "stationary": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "periodic": {
+          "precision": 1.0,
+          "recall": 0.5882352941176471,
+          "f1": 0.7407407407407407
+        },
+        "impact": {
+          "precision": 0.7083333333333334,
+          "recall": 1.0,
+          "f1": 0.8292682926829268
+        }
+      },
+      "confusion": [
+        [
+          17,
+          0,
+          0
+        ],
+        [
+          0,
+          10,
+          7
+        ],
+        [
+          0,
+          0,
+          17
+        ]
+      ],
+      "n": 51
+    }
+  }
+}
