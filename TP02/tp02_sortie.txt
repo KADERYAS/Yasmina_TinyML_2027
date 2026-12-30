@@ -1,0 +1,12 @@
+train : sessions ['s01', 's02', 's03', 's04'], 204 fenêtres ; test : s05, 51 fenêtres
+  CV dummy    : macro-F1 par pli [0.167, 0.167, 0.167, 0.167], moyenne 0.167
+  CV logistic : macro-F1 par pli [1.0, 0.98, 0.961, 1.0], moyenne 0.985
+  CV dense    : macro-F1 par pli [1.0, 0.98, 1.0, 1.0], moyenne 0.995
+  TEST dummy    : accuracy 0.333, macro-F1 0.167
+  TEST logistic : accuracy 0.824, macro-F1 0.810
+  TEST dense    : accuracy 0.863, macro-F1 0.857
+matrice de confusion du réseau sur le test (lignes = vrai, colonnes = prédit, ordre ['stationary', 'periodic', 'impact']) :
+  stationary [17, 0, 0]
+  periodic   [0, 10, 7]
+  impact     [0, 0, 17]
+artefacts : artifacts/motion

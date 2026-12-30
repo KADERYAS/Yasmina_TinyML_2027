@@ -1,0 +1,11 @@
+// Généré par python -m tinyml2027.quantize_motion : ne pas modifier à la main.
+// Prétraitement appris sur les sessions s01, s02, s03, s04 (artifacts/motion/preprocessing.json).
+#pragma once
+constexpr char kModelVersion[] = "motion-local";
+constexpr char kFeatureSchema[] = "log10(rms_g + 1e-6);crest_factor;dominant_hz;log10(band_power_g2 + 1e-12)";
+constexpr int kNumClasses = 3;
+const char* const kLabels[kNumClasses] = {"stationary", "periodic", "impact"};
+constexpr float kLogEpsRms = 1e-06f;
+constexpr float kLogEpsBand = 1e-12f;
+const float kMean[4] = {-2.06922611f, 4.17444726f, 5.9972809f, -4.84861164f};
+const float kStd[4] = {0.893442286f, 1.53754099f, 3.72728913f, 1.8828078f};
