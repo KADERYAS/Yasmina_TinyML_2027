@@ -13,4 +13,4 @@ Carte : Arduino Nano 33 BLE Sense (IMU LSM9DS1, micro PDM).
 ## Sources et aide
 - Partie 1 réalisée à partir du cours TinyML2027 de Walid Abdaoui (https://github.com/wld-code/TinyML2027, licence MIT).
 - Partie 2 : Edge Impulse Studio, Node-RED, FlowFuse Dashboard.
-- Une assistance par IA (Claude) a été utilisée pour des scripts, le sketch audio, le flow Node-RED et la documentation.
+
