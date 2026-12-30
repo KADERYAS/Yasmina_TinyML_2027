@@ -1,0 +1,350 @@
+[
+  {
+    "id": "tab1",
+    "type": "tab",
+    "label": "Mots-cles TinyML"
+  },
+  {
+    "id": "base",
+    "type": "ui-base",
+    "name": "TinyML",
+    "path": "/dashboard",
+    "includeClientData": true,
+    "acceptsClientConfig": [
+      "ui-notification",
+      "ui-control"
+    ],
+    "showPathInSidebar": false,
+    "navigationStyle": "default",
+    "titleBarStyle": "default"
+  },
+  {
+    "id": "theme",
+    "type": "ui-theme",
+    "name": "Theme",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0094CE",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "4px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "page",
+    "type": "ui-page",
+    "name": "Mots-cles",
+    "ui": "base",
+    "path": "/kws",
+    "icon": "microphone",
+    "layout": "grid",
+    "theme": "theme",
+    "order": 1,
+    "className": "",
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "g1",
+    "type": "ui-group",
+    "name": "Derniere detection",
+    "page": "page",
+    "width": "4",
+    "height": "1",
+    "order": 1,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g2",
+    "type": "ui-group",
+    "name": "Detections par mot",
+    "page": "page",
+    "width": "8",
+    "height": "1",
+    "order": 2,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "g3",
+    "type": "ui-group",
+    "name": "Historique (10 dernieres)",
+    "page": "page",
+    "width": "12",
+    "height": "1",
+    "order": 3,
+    "showTitle": true,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "port",
+    "type": "serial-port",
+    "serialport": "/dev/ttyACM0",
+    "serialbaud": "115200",
+    "databits": "8",
+    "parity": "none",
+    "stopbits": "1",
+    "waitfor": "",
+    "dtr": "none",
+    "rts": "none",
+    "cts": "none",
+    "dsr": "none",
+    "newline": "\\n",
+    "bin": "false",
+    "out": "char",
+    "addchar": "",
+    "responsetimeout": "10000"
+  },
+  {
+    "id": "in",
+    "type": "serial in",
+    "z": "tab1",
+    "x": 130,
+    "y": 200,
+    "name": "Carte Nano (USB)",
+    "serial": "port",
+    "wires": [
+      [
+        "json"
+      ]
+    ]
+  },
+  {
+    "id": "json",
+    "type": "json",
+    "z": "tab1",
+    "x": 320,
+    "y": 200,
+    "name": "JSON",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "wires": [
+      [
+        "fn"
+      ]
+    ]
+  },
+  {
+    "id": "raz",
+    "type": "ui-button",
+    "z": "tab1",
+    "x": 130,
+    "y": 320,
+    "group": "g1",
+    "name": "Remise a zero",
+    "label": "Remise à zéro",
+    "order": 4,
+    "width": "0",
+    "height": "0",
+    "passthru": false,
+    "tooltip": "",
+    "color": "",
+    "bgcolor": "",
+    "className": "",
+    "icon": "",
+    "payload": "",
+    "payloadType": "str",
+    "topic": "raz",
+    "topicType": "str",
+    "wires": [
+      [
+        "fn"
+      ]
+    ]
+  },
+  {
+    "id": "fn",
+    "type": "function",
+    "z": "tab1",
+    "x": 500,
+    "y": 220,
+    "name": "Comptage",
+    "func": "const MOTS = ['resistance', 'relais', 'capacite', 'microcontroleur'];\nlet comptes = context.get('comptes') || {};\nlet histo = context.get('histo') || [];\nif (msg.topic === 'raz') {\n    comptes = {}; histo = [];\n} else {\n    const d = msg.payload;\n    if (!d || !MOTS.includes(d.label) || typeof d.score !== 'number') return null;\n    comptes[d.label] = (comptes[d.label] || 0) + 1;\n    histo.unshift({ Heure: new Date().toLocaleTimeString('fr-FR'), Mot: d.label, Score: Math.round(d.score * 100) + ' %' });\n    histo = histo.slice(0, 10);\n}\ncontext.set('comptes', comptes);\ncontext.set('histo', histo);\nconst total = MOTS.reduce((s, m) => s + (comptes[m] || 0), 0);\nreturn [\n    { payload: histo.length ? histo[0].Mot.toUpperCase() : '-' },\n    { payload: histo.length ? histo[0].Score : '-' },\n    { payload: total },\n    { payload: MOTS.map(m => ({ mot: m, nombre: comptes[m] || 0 })) },\n    { payload: histo }\n];",
+    "outputs": 5,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "wires": [
+      [
+        "mot"
+      ],
+      [
+        "score"
+      ],
+      [
+        "total"
+      ],
+      [
+        "chart"
+      ],
+      [
+        "table"
+      ]
+    ]
+  },
+  {
+    "id": "mot",
+    "type": "ui-text",
+    "z": "tab1",
+    "x": 760,
+    "y": 100,
+    "group": "g1",
+    "order": 1,
+    "width": "0",
+    "height": "0",
+    "name": "Mot",
+    "label": "Mot",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "wires": []
+  },
+  {
+    "id": "score",
+    "type": "ui-text",
+    "z": "tab1",
+    "x": 760,
+    "y": 160,
+    "group": "g1",
+    "order": 2,
+    "width": "0",
+    "height": "0",
+    "name": "Score",
+    "label": "Score",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "wires": []
+  },
+  {
+    "id": "total",
+    "type": "ui-text",
+    "z": "tab1",
+    "x": 760,
+    "y": 220,
+    "group": "g1",
+    "order": 3,
+    "width": "0",
+    "height": "0",
+    "name": "Total",
+    "label": "Total",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "style": false,
+    "font": "",
+    "fontSize": 16,
+    "color": "#717171",
+    "className": "",
+    "wires": []
+  },
+  {
+    "id": "chart",
+    "type": "ui-chart",
+    "z": "tab1",
+    "x": 760,
+    "y": 280,
+    "group": "g2",
+    "name": "Comptage",
+    "label": "",
+    "order": 1,
+    "chartType": "bar",
+    "category": "mot",
+    "categoryType": "str",
+    "xAxisLabel": "",
+    "xAxisProperty": "mot",
+    "xAxisPropertyType": "property",
+    "xAxisType": "category",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisLabel": "Nombre",
+    "yAxisProperty": "nombre",
+    "yAxisPropertyType": "property",
+    "ymin": "0",
+    "ymax": "",
+    "action": "replace",
+    "stackSeries": false,
+    "pointShape": "circle",
+    "pointRadius": 4,
+    "showLegend": false,
+    "removeOlder": 1,
+    "removeOlderUnit": "3600",
+    "removeOlderPoints": "",
+    "colors": [
+      "#0095FF",
+      "#FF0000",
+      "#FF7F0E",
+      "#2CA02C",
+      "#A347E1",
+      "#D62728",
+      "#FF9896",
+      "#9467BD",
+      "#C5B0D5"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "width": "8",
+    "height": "6",
+    "className": "",
+    "interpolation": "linear",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "table",
+    "type": "ui-table",
+    "z": "tab1",
+    "x": 760,
+    "y": 340,
+    "group": "g3",
+    "name": "Historique",
+    "label": "",
+    "order": 1,
+    "action": "replace",
+    "width": "0",
+    "height": "0",
+    "maxrows": 0,
+    "passthru": false,
+    "autocols": true,
+    "showSearch": false,
+    "selectionType": "none",
+    "columns": [],
+    "className": "",
+    "wires": [
+      []
+    ]
+  }
+]
