@@ -7,9 +7,9 @@ L'axe x est orienté dans dans la longueur de la carte(dans le sens du câble) e
 Médianes de mes mesures  :
 
               Geste	rms_g	 crest_factor	  dominant_hz	   band_power_g2
-stationary	  0,00060	      3,06	        8,81	          8,3e-08
-periodic	    0,080	        3,21          0,93            2,5e-03
-impact	     0,0115	        5,91	        9,27	          8,4e-06
+stationary	  	rms_g: 0,00060	      crest_factor: 3,06	        dominant_hz: 8,81	          band_power_g2:8,3e-08
+periodic	    	rms_g: 0,080	        crest_factor: 3,21          dominant_hz: 0,93            band_power_g2:2,5e-03
+impact	     	rms_g: 0,0115	        crest_factor: 5,91	        dominant_hz: 9,27	          band_power_g2: 8,4e-06
 Glissement contre les autres gestes : la RMS et la puissance de bande sont les plus utiles. La puissance de bande médiane est environ 300 fois plus grande que pour les tapotements, et dans mes mesures les valeurs ne se recouvrent pas. La fréquence dominante (environ 0,93 Hz, un aller-retour par seconde) aide aussi, mais quelques fenêtres s'en écartent.
 
 Tapotements contre immobilité : la RMS est la plus nette et le facteur de crête aide aussi (5,91 contre 3,06).Eneffet, les chocs créent des pics brefs. La fréquence dominante ne les distingue pas (9,27 contre 8,81 Hz).
