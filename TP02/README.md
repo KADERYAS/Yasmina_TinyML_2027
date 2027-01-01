@@ -24,9 +24,14 @@ Pour choisir un modèle à déployer, je compare : les erreurs par classe (dans 
 Les 51 fenêtres décrivent les performances sur s05, dans les conditions de cette collecte : la meme personne, meme table, et carte. Elles ne permettent pas de conclure pour une autre personne (amplitude et/ou rythme différents), une autre table (impacts et bruit de fond différents) ou une Rev2 (capteur, cadence ou bruit pouvant différer). 
 
 ## Question 4
-Dans preprocessing.json, la moyenne de crest_factor est 4,1744 et l'écart-type 1,5375. Pour la première ligne de test_predictions.csv (s05_stationary_t02, start 0), crest_factor = 2,87576 :
-- avec la bonne moyenne : (2,87576 - 4,1744) / 1,5375 = -0,845 ;
-- avec une moyenne supposée nulle : 2,87576 / 1,5375 = +1,870.
+
+ligne : s05_stationary_t02 start 0
+crest_factor brut : 2.87576
+moyenne, ecart-type : 4.174447263137255 1.5375409915687415
+standardisee (bonne moyenne) : -0.8446521232661341
+moyenne nulle : 1.8703631420362223
+decalage : 2.7150152653023567
+
 L'erreur décale cette entrée de 2,715 écarts-types, pour toutes les lignes. Une fenêtre légèrement sous la moyenne paraît nettement au-dessus, comme un impact (crest_factor médian 5,9 contre 3,1 pour stationary). Le réseau a appris sur des entrées centrées : ce décalage systématique change les activations des neurones cachés et peut modifier la classe prédite pour un signal identique.
 
 ## Analyse des erreurs
