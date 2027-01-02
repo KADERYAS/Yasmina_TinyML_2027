@@ -1,30 +1,86 @@
 # Partie 2 : reconnaissance de mots-clés
 
-Mots : `resistance`, `relais`, `capacite`, `microcontroleur`, plus les classes `noise` et `unknown`.
+## Objectif
+Reconnaître quatre mots directement sur l'Arduino Nano 33 BLE Sense : `resistance`, `relais`,
+`capacite`, `microcontroleur`. Deux classes complètent le modèle : `noise` (bruit de fond) et
+`unknown` (autres mots).
 
-Chaîne : micro PDM → MFCC → réseau (Edge Impulse, int8) → JSON sur port série → Node-RED.
+Chaîne : micro PDM → MFCC → réseau int8 (Edge Impulse) → JSON sur port série → Node-RED.
 
-| Dossier | Contenu |
-|---|---|
-| `1-EdgeImpulse/` | lien du projet et instructions |
-| `2-ArduinoMicrophone/` | `audio_classification.ino` (inférence), outils d'enregistrement |
-| `3-NodeRED/` | `flows.json` et capture du tableau de bord |
-| `doc/` | documentation |
+## Matériel et logiciels
+- Arduino Nano 33 BLE Sense (première version) et câble USB, sous Ubuntu.
+- Dépôt du cours [TinyML2027](https://github.com/wld-code/TinyML2027), installé avec son guide `docs/INSTALLATION.md`.
+- Compte Edge Impulse, Node.js 22.9 ou plus, Node-RED.
 
-## Micro PDM
-La Nano 33 BLE Sense intègre un micro numérique PDM. La bibliothèque `PDM` livre des échantillons
-de 16 bits à 16 kHz dans une fonction appelée à chaque nouveau bloc. Le gain par défaut est utilisé,
-à l'enregistrement comme à l'inférence.
+## 1. Enregistrer les données
+Le micro de la carte sert à l'enregistrement, comme à l'inférence. J'ai adapté la méthode du TP1 :
+des sessions séparées, et une session réservée au test.
 
-## Signaux enregistrés
+1. Téléverser `2-ArduinoMicrophone/enregistrement_audio.ino` (dans un dossier du même nom).
+2. Depuis le dépôt du cours, avec `capture_audio.py` copié à sa racine :
+
+       uv run python capture_audio.py guided --session s01     # puis s02 à s05
+       uv run python capture_audio.py export                   # sépare train et test
+
+3. Le script guide chaque prise (compte à rebours), signale la saturation, le signal trop faible
+   ou le mot peut-être coupé, et permet de refuser l'essai.
+
+| Jeu | Sessions | Clips de 1,5 s |
+|---|---|---|
+| Entraînement | s01 à s04 | 240 |
+| Test | s05 | 60 |
+
+6 classes × 5 sessions × 10 prises = 300 clips (16 kHz, 16 bits, mono), un seul locuteur.
+La fenêtre de 1,5 s laisse le temps de dire le mot le plus long, « microcontrôleur ».
+J'ai réécouté des prises : certaines étaient mal prononcées, et les prises `unknown` ont été refaites.
+
 ![Signal, spectrogramme et spectre](doc/analyse_audio.png)
 
-## Entraînement et test
-Validation : 81,3 % (perte 0,48).
+## 2. Importer dans Edge Impulse
+Projet public : https://studio.edgeimpulse.com/public/1202348/live
 
-![Entraînement](doc/entrainement.png)
+Importer `data_audio/import_ei/train` en *Training* et `test` en *Testing*
+(le nom du fichier donne le label).
 
-Test sur s05 (60 clips non utilisés à l'entraînement) : environ 88 %.
+![Données importées](doc/donnees.png)
+
+## 3. Créer l'impulsion
+Fenêtre 1500 ms, pas 500 ms, 16000 Hz, bloc **MFCC** puis bloc **Classification**.
+
+![Impulsion](doc/impulse.png)
+
+MFCC avec les paramètres par défaut : 13 coefficients par trame, soit 975 valeurs par fenêtre.
+
+![Caractéristiques MFCC](doc/mfcc.png)
+
+## 4. Entraîner et choisir les réglages
+100 cycles, taux d'apprentissage 0,005, validation 20 %.
+Réseau : Conv1D 8 filtres, dropout 0,25, Conv1D 16 filtres, dropout 0,25, Flatten, 6 sorties.
+
+J'ai essayé plusieurs réglages d'augmentation des données :
+
+| Augmentation (bruit ajouté) | Exactitude en validation | Perte |
+|---|---|---|
+| Aucune | 81,3 % | 0,44 |
+| High (avec masquage temporel Low) | 79,2 % | 0,57 |
+| **Low (avec masquage temporel Low), retenu** | **81,3 %** | **0,48** |
+
+Les écarts sont trop faibles, avec environ 48 clips de validation, pour conclure qu'un réglage est meilleur.
+
+Sans augmentation :
+
+![Essai sans augmentation](doc/essai_sans_augmentation.png)
+
+Bruit High :
+
+![Essai avec bruit High](doc/essai_bruit_high.png)
+
+Réglage retenu :
+
+![Entraînement retenu](doc/entrainement.png)
+
+## 5. Tester
+Test sur s05, jamais utilisée à l'entraînement : environ 88 %.
 
 | Classe | Rappel |
 |---|---|
@@ -34,39 +90,44 @@ Test sur s05 (60 clips non utilisés à l'entraînement) : environ 88 %.
 
 ![Test](doc/test_modele.png)
 
-## Installer la bibliothèque Edge Impulse
-Exporter la bibliothèque Arduino (voir `1-EdgeImpulse/instructions.md`), décompresser le zip, puis,
-depuis le dépôt du cours :
+![Matrice de confusion du test](doc/matrice_test.png)
 
-    ./scripts/compile.sh <dossier audio_classification> --library <chemin>/kaderyas-project-1_inferencing
-    ./scripts/upload.sh <dossier audio_classification>
+## 6. Déployer sur la carte
+1. Edge Impulse : *Deployment → Arduino library → Quantized (int8), EON Compiler → Build*.
 
-Placer `audio_classification.ino` dans un dossier `audio_classification/` avant de compiler.
+![Déploiement](doc/deploiement.png)
 
-## Fonctionnement du sketch
-Toutes les 500 ms, les dernières 1,5 s sont analysées. Un mot-clé est envoyé si son score atteint 0,70 ;
-un même mot n'est pas répété pendant 1,5 s. `noise` et `unknown` ne sont pas envoyés.
+2. Décompresser le zip.
+3. Copier `audio_classification.ino` dans un dossier `audio_classification/`, puis depuis le dépôt du cours :
+
+       ./scripts/compile.sh <chemin>/audio_classification --library <chemin>/kaderyas-project-1_inferencing
+       ./scripts/upload.sh <chemin>/audio_classification
+
+![Compilation](doc/compilation.png)
+
+Fonctionnement : toutes les 500 ms, les dernières 1,5 s sont analysées. Un mot est envoyé si son
+score atteint 0,70, et n'est pas répété pendant 1,5 s. `noise` et `unknown` ne sont pas envoyés.
 
 ![Sortie JSON](doc/sortie_json.png)
 
-## Ressources
-| Élément | Valeur |
+| Ressource | Valeur |
 |---|---|
-| Flash (programme complet) | 162 104 octets (16 %) |
+| Flash | 162 104 octets (16 %) |
 | RAM statique | 144 832 octets (55 %) |
 | MFCC (estimation Edge Impulse) | 228 ms |
 | Classification int8 (estimation) | 4 ms |
 
-## Node-RED
+## 7. Afficher les résultats avec Node-RED
+
     npm install node-red node-red-node-serialport @flowfuse/node-red-dashboard
     npx node-red
 
-Node.js 22.9 ou plus. Ouvrir http://127.0.0.1:1880, menu Import, choisir `3-NodeRED/flows.json`, Deploy.
-Port série : /dev/ttyACM0 à 115200 (à adapter dans le nœud série). Fermer tout moniteur série.
-Tableau de bord : http://127.0.0.1:1880/dashboard/kws
+1. Ouvrir http://127.0.0.1:1880, menu *Import*, choisir `3-NodeRED/flows.json`, puis *Deploy*.
+2. Port série `/dev/ttyACM0` à 115200 bauds (à adapter). Fermer tout moniteur série.
+3. Tableau de bord : http://127.0.0.1:1880/dashboard/kws
 
-![Tableau de bord](3-NodeRED/dashboard/dashboard.png)
+![Tableau de bord pendant un essai](doc/dashboard_live.png)
 
 ## Limites
-Un seul locuteur, 10 clips de test par classe. Le score de test a été mesuré dans Edge Impulse ;
-la précision du modèle int8 sur la carte n'a pas été mesurée séparément.
+- Un seul locuteur et 10 clips de test par classe.
+- Le score de test vient d'Edge Impulse ; le modèle int8 n'a pas été mesuré séparément sur la carte.
